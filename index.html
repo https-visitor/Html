@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUDRA CODE STUDIO — Pro Cloud HTML/CSS/JS Editor & Runner</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-main: #070a12;
+            --bg-panel: #0d1322;
+            --bg-card: rgba(16, 22, 36, 0.92);
+            --bg-glass: rgba(255, 255, 255, 0.045);
+            --border-glass: rgba(255, 255, 255, 0.09);
+            --border-glow: rgba(168, 85, 247, 0.45);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --primary-gradient: linear-gradient(135deg, #a855f7 0%, #d946ef 50%, #f59e0b 100%);
+            --green-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --accent-purple: #a855f7;
+            --accent-gold: #f59e0b;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #38bdf8;
+            --shadow-glow: 0 8px 32px 0 rgba(168, 85, 247, 0.22);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 12% 12%, rgba(168, 85, 247, 0.12), transparent 40%),
+                              radial-gradient(circle at 88% 88%, rgba(56, 189, 248, 0.08), transparent 40%);
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #060911; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-purple); }
+
+        .gradient-text {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-gradient {
+            background: var(--primary-gradient);
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: 0 4px 14px rgba(168, 85, 247, 0.28);
+        }
+        .btn-gradient:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45);
+        }
+
+        .btn-run {
+            background: var(--green-gradient);
+            color: #fff;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
+        }
+        .btn-run:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+        }
+
+        .btn-glass {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-glass:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.24);
+        }
+        .btn-glass:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        /* Auth Screen */
+        #authView {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(18px);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: var(--shadow-glow);
+        }
+        .auth-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-glass);
+        }
+        .auth-switch-btn {
+            padding: 9px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .auth-switch-btn.active {
+            background: var(--primary-gradient);
+            color: #fff;
+        }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .form-control {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            padding: 10px 13px;
+            color: #fff;
+            font-size: 0.88rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .form-control:focus {
+            border-color: var(--accent-purple);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            background: rgba(7, 10, 18, 0.94);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 10px 16px;
+        }
+        .nav-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Dropdown Menus (Settings & 3-Dot) */
+        .dropdown-wrap {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            min-width: 225px;
+            background: #111827;
+            border: 1px solid var(--border-glow);
+            border-radius: var(--radius-md);
+            padding: 6px;
+            z-index: 500;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
+        }
+        .dropdown-menu.active {
+            display: block;
+            animation: fadeDown 0.16s ease;
+        }
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .dropdown-item {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: var(--transition);
+        }
+        .dropdown-item:hover {
+            background: rgba(168, 85, 247, 0.16);
+        }
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border-glass);
+            margin: 5px 0;
+        }
+
+        /* Badge on Cloud Projects Icon */
+        .icon-badge {
+            background: var(--accent-purple);
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 99px;
+        }
+
+        /* Fresh Full-Page Workspace */
+        .fresh-workspace {
+            max-width: 1600px;
+            margin: 12px auto;
+            padding: 0 14px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Primary Action Toolbar */
+        .action-toolbar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .toolbar-cluster {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        /* Quick Symbols Bar (All Coding Symbols) */
+        .symbols-bar {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 7px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+        }
+        .symbol-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            white-space: nowrap;
+            margin-right: 4px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .sym-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: #f8fafc;
+            min-width: 32px;
+            height: 30px;
+            padding: 0 8px;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        .sym-btn:hover {
+            background: var(--accent-purple);
+            border-color: var(--accent-purple);
+            transform: translateY(-1px);
+        }
+
+        /* Multi-Line Find & Replace Drawer */
+        .find-replace-panel {
+            display: none;
+            background: #101729;
+            border: 1px solid var(--accent-purple);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            gap: 10px;
+            flex-direction: column;
+            box-shadow: var(--shadow-glow);
+        }
+        .find-replace-panel.active {
+            display: flex;
+        }
+        .fr-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media(max-width: 768px) {
+            .fr-grid { grid-template-columns: 1fr; }
+        }
+        .fr-textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border-glass);
+            color: #fff;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            resize: vertical;
+            min-height: 54px;
+            outline: none;
+        }
+        .fr-textarea:focus {
+            border-color: var(--accent-purple);
+        }
+
+        /* Fresh Page Code Editor Container */
+        .editor-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: calc(100vh - 235px);
+            min-height: 480px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+        }
+        .editor-topbar {
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .editor-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+            background: #05080f;
+        }
+        .line-numbers {
+            width: 52px;
+            background: #080c17;
+            color: #475569;
+            font-family: 'Fira Code', monospace;
+            font-size: 13.5px;
+            line-height: 1.65;
+            padding: 14px 8px;
+            text-align: right;
+            user-select: none;
+            overflow: hidden;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        #codeEditor {
+            flex: 1;
+            background: transparent;
+            color: #e2e8f0;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: 14px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13.5px;
+            line-height: 1.65;
+            tab-size: 4;
+            white-space: pre;
+            overflow: auto;
+        }
+        #codeEditor.word-wrap {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .editor-footer {
+            background: rgba(0, 0, 0, 0.5);
+            border-top: 1px solid var(--border-glass);
+            padding: 6px 14px;
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* FULL-PAGE HTML RUNNER MODAL (New Page View) */
+        .runner-overlay {
+            position: fixed;
+            inset: 0;
+            background: #05080f;
+            z-index: 1500;
+            display: none;
+            flex-direction: column;
+        }
+        .runner-overlay.active {
+            display: flex;
+        }
+        .runner-header {
+            background: #0d1322;
+            border-bottom: 1px solid var(--border-glass);
+            padding: 9px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .runner-stage {
+            flex: 1;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            overflow: auto;
+        }
+        #livePreviewFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #fff;
+            transition: width 0.25s ease;
+        }
+        #livePreviewFrame.mobile-view {
+            width: 375px;
+            border-left: 10px solid #1e293b;
+            border-right: 10px solid #1e293b;
+        }
+        #livePreviewFrame.tablet-view {
+            width: 768px;
+            border-left: 10px solid #1e293b;
+            border-right: 10px solid #1e293b;
+        }
+
+        /* Console Drawer inside Runner */
+        .runner-console {
+            height: 145px;
+            background: #070a12;
+            border-top: 1px solid var(--border-glass);
+            display: none;
+            flex-direction: column;
+        }
+        .runner-console.active {
+            display: flex;
+        }
+        .console-logs {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 14px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.76rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .log-line { padding: 3px 6px; border-radius: 4px; }
+        .log-info { color: #cbd5e1; }
+        .log-warn { color: #fbbf24; background: rgba(245, 158, 11, 0.08); }
+        .log-error { color: #f87171; background: rgba(239, 68, 68, 0.14); }
+
+        /* Modals (Cloud Projects Drawer, Firebase, Password) */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(8px);
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: #0f172a;
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 640px;
+            max-height: 86vh;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+        }
+
+        .project-card {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .project-card:hover {
+            border-color: var(--accent-purple);
+            background: rgba(168, 85, 247, 0.1);
+        }
+        .project-card.active {
+            border-color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        /* Toast */
+        #toastContainer {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast {
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid var(--accent-purple);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-glow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideUp 0.25s ease forwards;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Auto-Complete Suggestions Box */
+        .autocomplete-box {
+            position: absolute;
+            display: none;
+            background: #111827;
+            border: 1px solid var(--accent-purple);
+            border-radius: 10px;
+            max-height: 210px;
+            width: 280px;
+            overflow-y: auto;
+            z-index: 900;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
+            padding: 4px;
+        }
+        .autocomplete-box.active {
+            display: block;
+        }
+        .ac-item {
+            padding: 7px 11px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .ac-item:hover, .ac-item.selected {
+            background: rgba(168, 85, 247, 0.28);
+            color: #fff;
+        }
+        .ac-tag {
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN / REGISTER SCREEN -->
+    <div id="authView">
+        <div class="auth-box">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(168,85,247,0.15); border: 1px solid var(--accent-purple); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.5rem;">
+                    <i class="fa-solid fa-code gradient-text"></i>
+                </div>
+                <h1 style="font-size: 1.45rem; font-weight: 800;">RUDRA <span class="gradient-text">CODE STUDIO</span></h1>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Cloud HTML/CSS/JS Editor • Multi-Line Search • Live Runner</p>
+            </div>
+
+            <div class="auth-switch">
+                <button type="button" class="auth-switch-btn active" id="btnModeLogin" onclick="app.setAuthMode('login')">Login</button>
+                <button type="button" class="auth-switch-btn" id="btnModeRegister" onclick="app.setAuthMode('register')">Create Account</button>
+            </div>
+
+            <form onsubmit="event.preventDefault(); app.submitAuth();">
+                <div class="form-group">
+                    <label>Username *</label>
+                    <input type="text" id="authUser" class="form-control" placeholder="e.g. saurabh123" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" id="authPass" class="form-control" placeholder="Enter your password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" id="authSubmitBtn" class="btn-gradient" style="width: 100%; padding: 12px; font-size: 0.94rem; margin-top: 4px;">
+                    <i class="fa-solid fa-right-to-bracket"></i> Login to Code Studio
+                </button>
+            </form>
+
+            <div style="margin-top: 16px; text-align: center; font-size: 0.74rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px; align-items: center;">
+                <div><i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i> Firebase Cloud Sync • Undo/Redo • Symbols Bar</div>
+                <button type="button" class="btn-glass" style="padding: 7px 14px; font-size: 0.76rem; color: var(--accent-gold); border-color: rgba(245, 158, 11, 0.35);" onclick="app.openFirebaseModal()">
+                    <i class="fa-solid fa-database"></i> Firebase Config / Change Server
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN FRESH-PAGE CODE STUDIO -->
+    <div id="studioView" style="display: none;">
+        <header>
+            <div class="nav-container">
+                <!-- Brand & Active Account -->
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-laptop-code gradient-text" style="font-size: 1.35rem;"></i>
+                    <div>
+                        <div style="font-size: 1.08rem; font-weight: 800;">RUDRA <span class="gradient-text">CODE STUDIO</span></div>
+                        <div style="font-size: 0.7rem; color: var(--accent-green); font-weight: 700;">
+                            ● <span id="loggedUsername" style="color: #fff;">@user</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Name + Cloud Save -->
+                <div style="display: flex; align-items: center; gap: 7px; flex: 1; max-width: 400px;">
+                    <input type="text" id="projectTitleInput" class="form-control" style="padding: 7px 11px; font-weight: 700; font-size: 0.84rem;" value="index.html" placeholder="Project file name...">
+                    <button class="btn-gradient" style="padding: 8px 13px; font-size: 0.8rem; white-space: nowrap;" onclick="app.saveProjectToFirebase()">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Save
+                    </button>
+                </div>
+
+                <!-- Right Header Icons: Cloud Projects Icon + Settings Gear Icon -->
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <!-- CLOUD PROJECTS ICON BUTTON -->
+                    <button class="btn-glass" style="padding: 8px 12px; font-size: 0.82rem; border-color: rgba(168, 85, 247, 0.38);" onclick="app.openProjectsModal()" title="Open Cloud Saved Projects">
+                        <i class="fa-solid fa-folder-open" style="color: var(--accent-purple);"></i>
+                        <span>Cloud Projects</span>
+                        <span class="icon-badge" id="projectCountBadge">0</span>
+                    </button>
+
+                    <!-- SETTINGS ICON DROPDOWN (Firebase Setup, Change Password, Logout) -->
+                    <div class="dropdown-wrap">
+                        <button class="btn-glass" style="padding: 8px 11px; font-size: 0.92rem;" onclick="app.toggleDropdown('settingsDropdown', event)" title="Settings">
+                            <i class="fa-solid fa-gear" style="color: var(--accent-gold);"></i>
+                        </button>
+                        <div class="dropdown-menu" id="settingsDropdown">
+                            <button class="dropdown-item" onclick="app.closeAllDropdowns(); app.openFirebaseModal();">
+                                <span><i class="fa-solid fa-database" style="color: var(--accent-gold); width: 18px;"></i> Firebase Setup</span>
+                            </button>
+                            <button class="dropdown-item" onclick="app.closeAllDropdowns(); app.openModal('passwordModal');">
+                                <span><i class="fa-solid fa-key" style="color: var(--accent-blue); width: 18px;"></i> Change Password</span>
+                            </button>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" style="color: var(--accent-red);" onclick="app.closeAllDropdowns(); app.logout();">
+                                <span><i class="fa-solid fa-right-from-bracket" style="width: 18px;"></i> Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- FRESH PAGE HTML EDIT & CODE WORKSPACE -->
+        <main class="fresh-workspace">
+            <!-- Top Action Bar: Run HTML Button + Undo/Redo + Multi-Line Find + 3-Dot Menu -->
+            <div class="action-toolbar">
+                <div class="toolbar-cluster">
+                    <!-- RUN HTML BUTTON (Opens Fresh Full-Page Live Runner) -->
+                    <button class="btn-run" style="padding: 8px 15px; font-size: 0.82rem;" onclick="app.openHtmlRunnerPage()">
+                        <i class="fa-solid fa-play"></i> Run HTML
+                    </button>
+
+                    <!-- UNDO & REDO BUTTONS -->
+                    <button class="btn-glass" id="btnUndo" style="padding: 7px 11px; font-size: 0.8rem;" onclick="app.undoEdit()" title="Undo (Ctrl+Z)" disabled>
+                        <i class="fa-solid fa-rotate-left"></i> Undo
+                    </button>
+                    <button class="btn-glass" id="btnRedo" style="padding: 7px 11px; font-size: 0.8rem;" onclick="app.redoEdit()" title="Redo (Ctrl+Y)" disabled>
+                        <i class="fa-solid fa-rotate-right"></i> Redo
+                    </button>
+
+                    <!-- MULTI-LINE FIND & REPLACE TOGGLE -->
+                    <button class="btn-glass" style="padding: 7px 12px; font-size: 0.8rem;" onclick="app.toggleFindReplace()" title="Multi-Line Find & Replace (Ctrl+H)">
+                        <i class="fa-solid fa-magnifying-glass" style="color: var(--accent-gold);"></i> Find / Replace
+                    </button>
+
+                    <!-- NEW BLANK FILE -->
+                    <button class="btn-glass" style="padding: 7px 11px; font-size: 0.8rem;" onclick="app.createNewProject()">
+                        <i class="fa-solid fa-file-circle-plus" style="color: var(--accent-blue);"></i> New
+                    </button>
+                </div>
+
+                <!-- 3-DOT ICON MENU (Run Code, Auto-Run & All Extra Features) -->
+                <div class="toolbar-cluster">
+                    <span id="autoRunIndicator" style="font-size: 0.72rem; color: var(--accent-green); font-weight: 700; display: none;">
+                        ● Auto-Run ON
+                    </span>
+
+                    <div class="dropdown-wrap">
+                        <button class="btn-glass" style="padding: 8px 13px; font-size: 0.92rem;" onclick="app.toggleDropdown('moreActionsDropdown', event)" title="More Features">
+                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                        </button>
+                        <div class="dropdown-menu" id="moreActionsDropdown" style="min-width: 245px;">
+                            <button class="dropdown-item" onclick="app.closeAllDropdowns(); app.openHtmlRunnerPage();">
+                                <span><i class="fa-solid fa-play" style="color: var(--accent-green); width: 18px;"></i> Run Code (New View)</span>
+                            </button>
+                            <button class="dropdown-item" onclick="app.closeAllDropdowns(); app.openNewBrowserTab();">
+                                <span><i class="fa-solid fa-up-right-from-square" style="color: var(--accent-blue); width: 18px;"></i> Run in Browser Tab</span>
+                            </button>
+                            <button class="dropdown-item" onclick="app.toggleAutoRun()">
+                                <span><i class="fa-solid fa-bolt" style="color: var(--accent-gold); width: 18px;"></i> Auto-Run Mode</span>
+                                <span id="autoRunBadge" style="font-size: 0.7rem; font-weight: 800; color: var(--text-muted);">OFF</span>
+                            </button>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" onclick="app.closeAllDropdowns(); app.pasteFromClipboard();">
+                                <span><i class="fa-solid fa-paste" style="color: var(--accent-purple); width: 18px;"></i> Paste Code</span>
+                            </button>
+                            <button class="dropdown-item" onclick="app.closeAllDropdowns(); app.copyAllCode();">
+                                <span><i class="fa-solid fa-copy" style="width: 18px;"></i> Copy All Code</span>
+                            </button>
+                            <button class="dropdown-item" onclick="app.closeAllDropdowns(); app.formatCode();">
+                                <span><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent-blue); width: 18px;"></i> Beautify / Indent</span>
+                            </button>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" onclick="app.closeAllDropdowns(); document.getElementById('importHtmlInput').click();">
+                                <span><i class="fa-solid fa-file-import" style="width: 18px;"></i> Import Local .HTML</span>
+                            </button>
+                            <button class="dropdown-item" onclick="app.closeAllDropdowns(); app.downloadHtmlFile();">
+                                <span><i class="fa-solid fa-download" style="color: var(--accent-green); width: 18px;"></i> Export / Download .HTML</span>
+                            </button>
+                            <button class="dropdown-item" style="color: var(--accent-red);" onclick="app.closeAllDropdowns(); app.clearEditor();">
+                                <span><i class="fa-solid fa-eraser" style="width: 18px;"></i> Clear Editor</span>
+                            </button>
+                        </div>
+                    </div>
+                    <input type="file" id="importHtmlInput" accept=".html,.htm,.txt,.css,.js" style="display: none;" onchange="app.importLocalFile(this.files[0])">
+                </div>
+            </div>
+
+            <!-- QUICK SYMBOLS BAR (All Coding Symbols Only) -->
+            <div class="symbols-bar" id="symbolsBar">
+                <span class="symbol-title"><i class="fa-solid fa-keyboard"></i> Symbols:</span>
+                <!-- Symbols injected dynamically -->
+            </div>
+
+            <!-- MULTI-LINE FIND & REPLACE PANEL -->
+            <div class="find-replace-panel" id="findReplacePanel">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <span style="font-size: 0.8rem; font-weight: 800; color: var(--accent-purple);">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i> Multi-Line Text & Code Find / Replace
+                    </span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span id="findMatchCount" style="font-size: 0.76rem; font-weight: 800; color: var(--accent-gold);">0 matches</span>
+                        <label style="font-size: 0.74rem; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                            <input type="checkbox" id="matchCaseToggle" onchange="app.updateFindCount()"> Match Case
+                        </label>
+                        <button class="btn-glass" style="padding: 4px 9px; font-size: 0.75rem;" onclick="app.toggleFindReplace()">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="fr-grid">
+                    <div>
+                        <label style="font-size: 0.72rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">Find (Single or Multiple Lines):</label>
+                        <textarea id="findInput" class="fr-textarea" placeholder="Single line ya multiple lines ka code yahan paste/type karein..." oninput="app.updateFindCount()"></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 0.72rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">Replace With (Single or Multiple Lines):</label>
+                        <textarea id="replaceInput" class="fr-textarea" placeholder="Naya replacement text ya multiple lines yahan likhein..."></textarea>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn-glass" style="padding: 6px 12px; font-size: 0.78rem;" onclick="app.findNext()">
+                        <i class="fa-solid fa-arrow-down"></i> Find Next
+                    </button>
+                    <button class="btn-glass" style="padding: 6px 12px; font-size: 0.78rem;" onclick="app.replaceOne()">
+                        <i class="fa-solid fa-check"></i> Replace Current
+                    </button>
+                    <button class="btn-gradient" style="padding: 6px 14px; font-size: 0.78rem;" onclick="app.replaceAll()">
+                        <i class="fa-solid fa-repeat"></i> Replace All
+                    </button>
+                </div>
+            </div>
+
+            <!-- FRESH PAGE HTML / CSS / JS CODE EDITOR -->
+            <div class="editor-card">
+                <div class="editor-topbar">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444;"></span>
+                        <span style="width: 10px; height: 10px; border-radius: 50%; background: #f59e0b;"></span>
+                        <span style="width: 10px; height: 10px; border-radius: 50%; background: #10b981;"></span>
+                        <span style="font-size: 0.8rem; font-weight: 800; color: var(--text-secondary); margin-left: 4px;">
+                            HTML / CSS / JavaScript Code View
+                        </span>
+                    </div>
+
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        <button class="btn-glass" style="padding: 4px 9px; font-size: 0.74rem;" onclick="app.toggleWordWrap()">Word Wrap</button>
+                        <button class="btn-glass" style="padding: 4px 9px; font-size: 0.74rem;" onclick="app.changeFontSize(-1)">A-</button>
+                        <button class="btn-glass" style="padding: 4px 9px; font-size: 0.74rem;" onclick="app.changeFontSize(1)">A+</button>
+                    </div>
+                </div>
+
+                <div class="editor-body">
+                    <div class="line-numbers" id="lineNumbers">1</div>
+                    <textarea id="codeEditor" spellcheck="false" placeholder="Yahan apna HTML, CSS, aur JavaScript code paste karein ya likhein..."></textarea>
+                    <div id="autocompleteBox" class="autocomplete-box"></div>
+                </div>
+
+                <div class="editor-footer">
+                    <span id="cursorStatus">Line 1, Col 1</span>
+                    <span id="codeStats">0 Lines • 0 Chars</span>
+                    <span id="saveStatus" style="color: var(--accent-green); font-weight: 700;">Ready</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- FRESH NEW PAGE: HTML LIVE RUNNER OVERLAY -->
+    <div class="runner-overlay" id="htmlRunnerPage">
+        <div class="runner-header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <button class="btn-glass" style="padding: 7px 13px; font-size: 0.8rem; border-color: var(--accent-purple);" onclick="app.closeHtmlRunnerPage()">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Code Editor
+                </button>
+                <span style="font-size: 0.88rem; font-weight: 800;" id="runnerPageTitle">Live Output</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                <button class="btn-glass" style="padding: 6px 10px; font-size: 0.76rem;" onclick="app.setDevice('desktop')" title="Desktop View"><i class="fa-solid fa-desktop"></i></button>
+                <button class="btn-glass" style="padding: 6px 10px; font-size: 0.76rem;" onclick="app.setDevice('tablet')" title="Tablet View"><i class="fa-solid fa-tablet-screen-button"></i></button>
+                <button class="btn-glass" style="padding: 6px 10px; font-size: 0.76rem;" onclick="app.setDevice('mobile')" title="Mobile View"><i class="fa-solid fa-mobile-screen"></i></button>
+
+                <button class="btn-glass" style="padding: 6px 11px; font-size: 0.76rem;" onclick="app.executeInRunner()">
+                    <i class="fa-solid fa-rotate-right"></i> Reload
+                </button>
+                <button class="btn-glass" style="padding: 6px 11px; font-size: 0.76rem; color: var(--accent-gold);" onclick="app.toggleRunnerConsole()">
+                    <i class="fa-solid fa-terminal"></i> Console (<span id="consoleCount">0</span>)
+                </button>
+                <button class="btn-gradient" style="padding: 6px 12px; font-size: 0.76rem;" onclick="app.openNewBrowserTab()">
+                    <i class="fa-solid fa-up-right-from-square"></i> New Browser Tab
+                </button>
+            </div>
+        </div>
+
+        <div class="runner-stage">
+            <iframe id="livePreviewFrame" sandbox="allow-scripts allow-modals allow-forms allow-popups allow-same-origin"></iframe>
+        </div>
+
+        <div class="runner-console" id="runnerConsole">
+            <div style="padding: 5px 14px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border-glass); font-size: 0.74rem; font-weight: 700; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center;">
+                <span><i class="fa-solid fa-terminal" style="color: var(--accent-gold);"></i> JavaScript Console Logs & Errors</span>
+                <button class="btn-glass" style="padding: 2px 8px; font-size: 0.7rem;" onclick="app.clearConsole()">Clear</button>
+            </div>
+            <div class="console-logs" id="consoleLogs"></div>
+        </div>
+    </div>
+
+    <!-- CLOUD PROJECTS MODAL (Opens from Header Cloud Projects Icon) -->
+    <div class="modal" id="projectsModal" onclick="if(event.target===this) app.closeModal('projectsModal')">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="font-size: 1.08rem; font-weight: 800;">
+                    <i class="fa-solid fa-folder-open gradient-text"></i> Cloud Saved HTML Projects
+                </h3>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-gradient" style="padding: 6px 12px; font-size: 0.78rem;" onclick="app.closeModal('projectsModal'); app.createNewProject();">
+                        <i class="fa-solid fa-plus"></i> New File
+                    </button>
+                    <button class="btn-glass" style="padding: 6px 11px;" onclick="app.closeModal('projectsModal')">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div style="position: relative; margin-bottom: 12px;">
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.82rem;"></i>
+                <input type="text" id="projectSearchInput" class="form-control" style="padding: 8px 12px 8px 34px; font-size: 0.84rem;" placeholder="Search saved projects by name or code..." oninput="app.renderProjectList()">
+            </div>
+
+            <div id="projectList" style="display: flex; flex-direction: column; gap: 9px; max-height: 55vh; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <!-- FIREBASE CONFIG MODAL -->
+    <div class="modal" id="firebaseModal" onclick="if(event.target===this) app.closeModal('firebaseModal')">
+        <div class="modal-content" style="max-width: 520px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="font-size: 1.08rem; font-weight: 800;">
+                    <i class="fa-solid fa-fire gradient-text"></i> Firebase Server Setup
+                </h3>
+                <button class="btn-glass" style="padding: 6px 11px;" onclick="app.closeModal('firebaseModal')">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p style="font-size: 0.76rem; color: var(--text-secondary); margin-bottom: 12px;">
+                Apne Firebase Realtime Database ka config paste karein taaki sabhi HTML/CSS/JS projects cloud mein save rahein.
+            </p>
+
+            <div class="form-group">
+                <label style="color: var(--accent-gold);">⚡ Quick Paste Firebase Config Object</label>
+                <textarea id="fbRawPaste" class="form-control" rows="3" style="font-size: 0.78rem; font-family: 'Fira Code', monospace;" placeholder='Paste: { apiKey: "...", authDomain: "...", databaseURL: "...", projectId: "..." }' oninput="app.parseFirebaseSnippet(this.value)"></textarea>
+            </div>
+
+            <form onsubmit="event.preventDefault(); app.saveFirebaseConfig();">
+                <div class="form-group">
+                    <label>apiKey *</label>
+                    <input type="text" id="fbApiKey" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>databaseURL * (Realtime Database URL)</label>
+                    <input type="url" id="fbDatabaseURL" class="form-control" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>projectId *</label>
+                        <input type="text" id="fbProjectId" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>authDomain</label>
+                        <input type="text" id="fbAuthDomain" class="form-control">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>storageBucket</label>
+                        <input type="text" id="fbStorageBucket" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>messagingSenderId</label>
+                        <input type="text" id="fbSenderId" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>appId</label>
+                    <input type="text" id="fbAppId" class="form-control">
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+                    <button type="submit" class="btn-gradient" style="flex: 1; padding: 11px;">
+                        <i class="fa-solid fa-plug-circle-check"></i> Save & Connect Firebase
+                    </button>
+                    <button type="button" class="btn-glass" style="padding: 11px 14px; color: var(--accent-red);" onclick="app.resetFirebaseConfig()">
+                        Reset Default
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CHANGE PASSWORD MODAL -->
+    <div class="modal" id="passwordModal" onclick="if(event.target===this) app.closeModal('passwordModal')">
+        <div class="modal-content" style="max-width: 400px;">
+            <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 14px;">
+                <i class="fa-solid fa-key gradient-text"></i> Change Password
+            </h3>
+            <form onsubmit="event.preventDefault(); app.updatePassword();">
+                <div class="form-group">
+                    <label>Current Password *</label>
+                    <input type="password" id="currPassInp" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>New Password *</label>
+                    <input type="password" id="newPassInp" class="form-control" minlength="4" required>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" class="btn-gradient" style="flex: 1; padding: 10px;">Save Password</button>
+                    <button type="button" class="btn-glass" style="padding: 10px 14px;" onclick="app.closeModal('passwordModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Firebase v10 Modular SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { getDatabase, ref, set, get, update, remove, onValue, off }
+               from "https://www.gstatic.com/firebasejs/10.9.0/firebase-database.js";
+
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDeJeap763kAEYjjCXaTP4EEDfvmE29hEw",
+            authDomain: "saurabhadmin-fd6cb.firebaseapp.com",
+            databaseURL: "https://saurabhadmin-fd6cb-default-rtdb.firebaseio.com",
+            projectId: "saurabhadmin-fd6cb",
+            storageBucket: "saurabhadmin-fd6cb.firebasestorage.app",
+            messagingSenderId: "1094207249669",
+            appId: "1:1094207249669:web:66b4c2f55805c44be52b6c"
+        };
+
+        let activeFirebaseConfig = DEFAULT_FIREBASE_CONFIG;
+        try {
+            const customCfg = localStorage.getItem('rudra_studio_firebase_config');
+            if (customCfg) {
+                const parsed = JSON.parse(customCfg);
+                if (parsed && parsed.apiKey && parsed.databaseURL) {
+                    activeFirebaseConfig = parsed;
+                }
+            }
+        } catch (e) {}
+
+        let fbApp, db;
+        try {
+            fbApp = initializeApp(activeFirebaseConfig);
+            db = getDatabase(fbApp);
+        } catch (err) {
+            localStorage.removeItem('rudra_studio_firebase_config');
+            fbApp = initializeApp(DEFAULT_FIREBASE_CONFIG);
+            db = getDatabase(fbApp);
+        }
+
+        const STARTER_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Web App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 28px;
+      border-radius: 16px;
+      text-align: center;
+      max-width: 380px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+    button {
+      background: #a855f7;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    button:hover { background: #9333ea; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🚀 Rudra Code Studio</h2>
+    <p>Code edit karein aur upar "Run HTML" button dabakar fresh page par output dekhein!</p>
+    <button onclick="sayHello()">Test Click</button>
+    <p id="msg" style="color: #38bdf8; font-weight: bold;"></p>
+  </div>
+
+  <script>
+    function sayHello() {
+      const text = "Success! Code ran at " + new Date().toLocaleTimeString();
+      document.getElementById("msg").innerText = text;
+      console.log(text);
+    }
+  <\/script>
+</body>
+</html>`;
+
+        // 1. All Important Coding Symbols
+        const CODING_SYMBOLS = [
+            '<', '>', '</>', '/', '{', '}', '(', ')', '[', ']', ';', ':', '=', '==', '===', '!=', '!==', '=>',
+            '+', '-', '*', '**', '%', '++', '--', '&&', '||', '!', '?', '??', '.', '...', ',', '"', "'", '`',
+            '$', '#', '@', '&', '|', '^', '~', '\\', '_'
+        ];
+
+        // 2. Complete HTML, CSS & JavaScript Auto-Complete Suggestions Dictionary
+        const CODE_SUGGESTIONS = [
+            // HTML
+            ...['<!DOCTYPE html>', '<html>', '<head>', '<body>', '<title>', '<meta>', '<link>', '<style>', '<script>', '<noscript>', '<base>',
+            '<div>', '<span>', '<header>', '<nav>', '<main>', '<section>', '<article>', '<aside>', '<footer>', '<details>', '<summary>', '<dialog>',
+            '<h1>', '<h2>', '<h3>', '<h4>', '<h5>', '<h6>', '<p>', '<br>', '<hr>', '<strong>', '<b>', '<em>', '<i>', '<u>', '<mark>', '<small>', '<del>', '<ins>', '<sub>', '<sup>', '<code>', '<pre>', '<blockquote>',
+            '<a>', '<ul>', '<ol>', '<li>', '<dl>', '<dt>', '<dd>', '<img>', '<video>', '<audio>', '<source>', '<canvas>', '<svg>', '<iframe>', '<figure>', '<figcaption>',
+            '<table>', '<thead>', '<tbody>', '<tfoot>', '<tr>', '<th>', '<td>', '<caption>', '<colgroup>', '<col>',
+            '<form>', '<input>', '<textarea>', '<button>', '<select>', '<option>', '<optgroup>', '<label>', '<fieldset>', '<legend>', '<datalist>', '<output>', '<progress>',
+            'id=""', 'class=""', 'style=""', 'src=""', 'href=""', 'alt=""', 'title=""', 'type=""', 'name=""', 'value=""', 'placeholder=""', 'required', 'disabled', 'readonly', 'checked', 'selected', 'target="_blank"', 'onclick=""', 'onchange=""', 'onsubmit=""', 'oninput=""', 'onload=""'
+            ].map(text => ({ text, type: 'HTML', color: '#f97316' })),
+
+            // CSS
+            ...['margin:', 'margin-top:', 'margin-right:', 'margin-bottom:', 'margin-left:', 'padding:', 'padding-top:', 'padding-right:', 'padding-bottom:', 'padding-left:', 'width:', 'height:', 'min-width:', 'max-width:', 'min-height:', 'max-height:', 'box-sizing: border-box;', 'overflow:', 'overflow-x:', 'overflow-y:',
+            'display: flex;', 'display: grid;', 'display: block;', 'display: inline-block;', 'display: none;', 'flex-direction: column;', 'justify-content: center;', 'align-items: center;', 'flex-wrap: wrap;', 'flex: 1;', 'gap:', 'grid-template-columns:', 'place-items: center;',
+            'position: relative;', 'position: absolute;', 'position: fixed;', 'position: sticky;', 'top:', 'right:', 'bottom:', 'left:', 'inset: 0;', 'z-index:',
+            'font-family:', 'font-size:', 'font-weight:', 'line-height:', 'letter-spacing:', 'text-align: center;', 'text-decoration: none;', 'text-transform: uppercase;', 'white-space: nowrap;', 'text-overflow: ellipsis;',
+            'color:', 'background:', 'background-color:', 'background-image:', 'linear-gradient()', 'radial-gradient()', 'opacity:', 'border:', 'border-radius:', 'outline: none;', 'box-shadow:', 'backdrop-filter: blur(12px);',
+            'transition: all 0.25s ease;', 'transform:', 'translate()', 'scale()', 'rotate()', 'animation:', '@keyframes', 'cursor: pointer;', 'pointer-events: none;', 'user-select: none;',
+            '@media (max-width: 768px)', '@import', ':root', 'var(--)', ':hover', ':active', ':focus', '::before', '::after', '!important'
+            ].map(text => ({ text, type: 'CSS', color: '#38bdf8' })),
+
+            // JavaScript
+            ...['const ', 'let ', 'var ', 'function ', 'return ', 'if () {}', 'else {}', 'else if () {}', 'switch () {}', 'case ', 'default:', 'break;', 'continue;', 'for (let i = 0; i < arr.length; i++) {}', 'while () {}', 'try {} catch (err) {}', 'async function ', 'await ', 'typeof ', 'true', 'false', 'null', 'undefined',
+            'document.getElementById("")', 'document.querySelector("")', 'document.querySelectorAll("")', 'document.createElement("")', 'appendChild()', 'remove()', 'innerHTML', 'innerText', 'textContent', 'value', 'setAttribute()', 'getAttribute()', 'classList.add("")', 'classList.remove("")', 'classList.toggle("")',
+            'addEventListener("click", () => {})', 'event.preventDefault()', 'event.stopPropagation()', 'event.target', 'DOMContentLoaded',
+            'push()', 'pop()', 'splice()', 'slice()', 'map()', 'filter()', 'find()', 'forEach()', 'reduce()', 'includes()', 'indexOf()', 'join("")', 'sort()', 'length',
+            'trim()', 'toLowerCase()', 'toUpperCase()', 'split("")', 'replace()', 'replaceAll()', 'substring()', 'parseInt()', 'parseFloat()', 'Math.random()', 'Math.floor()', 'Math.round()',
+            'console.log()', 'console.error()', 'alert()', 'confirm()', 'setTimeout(() => {}, 1000)', 'setInterval(() => {}, 1000)', 'fetch("")', 'JSON.stringify()', 'JSON.parse()', 'localStorage.setItem("", "")', 'localStorage.getItem("")', 'navigator.clipboard.writeText()', 'window.open("", "_blank")', 'location.reload()', 'new Date()'
+            ].map(text => ({ text, type: 'JS', color: '#eab308' }))
+        ];
+
+        window.state = {
+            authMode: 'login',
+            currentUser: null,
+            projects: {},
+            activeProjectId: null,
+            activeListener: null,
+            fontSize: 13.5,
+            autoRun: false,
+            autoRunTimer: null,
+            undoStack: [],
+            redoStack: [],
+            lastSnapshot: '',
+            historyTimer: null,
+            acMatches: [],
+            acSelectedIndex: 0
+        };
+
+        const app = {
+            init() {
+                this.renderSymbolsBar();
+                this.setupEditorEvents();
+                this.setupConsoleBridge();
+
+                // Close dropdowns when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.dropdown-wrap')) {
+                        this.closeAllDropdowns();
+                    }
+                });
+
+                const savedUser = localStorage.getItem('rudra_studio_username');
+                if (savedUser) {
+                    this.openStudio(savedUser, false);
+                }
+            },
+
+            /* ================= DROPDOWNS & MODALS ================= */
+            toggleDropdown(id, event) {
+                event.stopPropagation();
+                const target = document.getElementById(id);
+                const isOpen = target.classList.contains('active');
+                this.closeAllDropdowns();
+                if (!isOpen) target.classList.add('active');
+            },
+
+            closeAllDropdowns() {
+                document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('active'));
+            },
+
+            openModal(id) { document.getElementById(id).classList.add('active'); },
+            closeModal(id) { document.getElementById(id).classList.remove('active'); },
+
+            /* ================= SYMBOLS BAR ================= */
+            renderSymbolsBar() {
+                const bar = document.getElementById('symbolsBar');
+                CODING_SYMBOLS.forEach(sym => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'sym-btn';
+                    btn.textContent = sym;
+                    btn.title = `Insert ${sym}`;
+                    btn.onclick = () => this.insertSymbol(sym);
+                    bar.appendChild(btn);
+                });
+            },
+
+            insertSymbol(sym) {
+                const editor = document.getElementById('codeEditor');
+                this.pushHistoryImmediate();
+                const start = editor.selectionStart;
+                const end = editor.selectionEnd;
+                editor.value = editor.value.substring(0, start) + sym + editor.value.substring(end);
+                editor.selectionStart = editor.selectionEnd = start + sym.length;
+                editor.focus();
+                this.updateEditorMetrics();
+                this.recordHistoryState();
+            },
+
+            /* ================= UNDO & REDO SYSTEM ================= */
+            resetHistory(initialCode) {
+                state.undoStack = [];
+                state.redoStack = [];
+                state.lastSnapshot = initialCode;
+                this.updateUndoRedoButtons();
+            },
+
+            pushHistoryImmediate() {
+                const current = document.getElementById('codeEditor').value;
+                if (current !== state.lastSnapshot) {
+                    state.undoStack.push(state.lastSnapshot);
+                    if (state.undoStack.length > 120) state.undoStack.shift();
+                    state.lastSnapshot = current;
+                    state.redoStack = [];
+                    this.updateUndoRedoButtons();
+                }
+            },
+
+            recordHistoryState() {
+                clearTimeout(state.historyTimer);
+                state.historyTimer = setTimeout(() => {
+                    this.pushHistoryImmediate();
+                }, 400);
+            },
+
+            undoEdit() {
+                if (state.undoStack.length === 0) return;
+                const editor = document.getElementById('codeEditor');
+                const current = editor.value;
+                state.redoStack.push(current);
+                const prev = state.undoStack.pop();
+                state.lastSnapshot = prev;
+                editor.value = prev;
+                this.updateEditorMetrics();
+                this.updateUndoRedoButtons();
+                this.showToast('↶ Undo');
+            },
+
+            redoEdit() {
+                if (state.redoStack.length === 0) return;
+                const editor = document.getElementById('codeEditor');
+                const current = editor.value;
+                state.undoStack.push(current);
+                const next = state.redoStack.pop();
+                state.lastSnapshot = next;
+                editor.value = next;
+                this.updateEditorMetrics();
+                this.updateUndoRedoButtons();
+                this.showToast('↷ Redo');
+            },
+
+            updateUndoRedoButtons() {
+                document.getElementById('btnUndo').disabled = state.undoStack.length === 0;
+                document.getElementById('btnRedo').disabled = state.redoStack.length === 0;
+            },
+
+            /* ================= AUTH SYSTEM ================= */
+            setAuthMode(mode) {
+                state.authMode = mode;
+                document.getElementById('btnModeLogin').classList.toggle('active', mode === 'login');
+                document.getElementById('btnModeRegister').classList.toggle('active', mode === 'register');
+                document.getElementById('authSubmitBtn').innerHTML = mode === 'login'
+                    ? `<i class="fa-solid fa-right-to-bracket"></i> Login to Code Studio`
+                    : `<i class="fa-solid fa-user-plus"></i> Create Account & Login`;
+            },
+
+            cleanUsername(u) {
+                return u.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
+            },
+
+            async submitAuth() {
+                const rawUser = document.getElementById('authUser').value;
+                const password = document.getElementById('authPass').value.trim();
+                const username = this.cleanUsername(rawUser);
+
+                if (username.length < 3) {
+                    this.showToast('Username kam se kam 3 characters ka rakhein.');
+                    return;
+                }
+                if (password.length < 4) {
+                    this.showToast('Password kam se kam 4 characters ka rakhein.');
+                    return;
+                }
+
+                const btn = document.getElementById('authSubmitBtn');
+                btn.disabled = true;
+
+                try {
+                    const userRef = ref(db, `codeUsers/${username}`);
+                    const snap = await get(userRef);
+
+                    if (state.authMode === 'register') {
+                        if (snap.exists()) {
+                            this.showToast('❌ Yeh username pehle se bana hai! Login karein.');
+                            btn.disabled = false;
+                            return;
+                        }
+                        await set(userRef, {
+                            username,
+                            password,
+                            createdAt: Date.now()
+                        });
+                        this.showToast('🎉 Account created! Opening Studio...');
+                        this.openStudio(username, true);
+                    } else {
+                        if (!snap.exists()) {
+                            this.showToast('❌ Account nahi mila! Pehle "Create Account" karein.');
+                            btn.disabled = false;
+                            return;
+                        }
+                        if (snap.val().password !== password) {
+                            this.showToast('❌ Galat Password!');
+                            btn.disabled = false;
+                            return;
+                        }
+                        this.openStudio(username, true);
+                    }
+                } catch (err) {
+                    this.showToast('Firebase Error: ' + err.message);
+                } finally {
+                    btn.disabled = false;
+                }
+            },
+
+            openStudio(username, notify = true) {
+                state.currentUser = username;
+                localStorage.setItem('rudra_studio_username', username);
+
+                document.getElementById('authView').style.display = 'none';
+                document.getElementById('studioView').style.display = 'block';
+                document.getElementById('loggedUsername').innerText = `@${username}`;
+                document.getElementById('authPass').value = '';
+
+                if (notify) this.showToast(`Welcome, @${username}!`);
+
+                if (state.activeListener) off(state.activeListener);
+                state.activeListener = ref(db, `codeProjects/${username}`);
+
+                let firstLoad = true;
+                onValue(state.activeListener, (snapshot) => {
+                    state.projects = snapshot.val() || {};
+                    this.renderProjectList();
+
+                    if (firstLoad) {
+                        firstLoad = false;
+                        const list = Object.values(state.projects).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                        if (list.length > 0) {
+                            this.loadProject(list[0].id, false);
+                        } else {
+                            this.createNewProject(false);
+                        }
+                    }
+                });
+            },
+
+            logout() {
+                if (state.activeListener) off(state.activeListener);
+                state.currentUser = null;
+                state.projects = {};
+                state.activeProjectId = null;
+                localStorage.removeItem('rudra_studio_username');
+                document.getElementById('studioView').style.display = 'none';
+                document.getElementById('authView').style.display = 'flex';
+                this.showToast('Logged out.');
+            },
+
+            async updatePassword() {
+                const curr = document.getElementById('currPassInp').value.trim();
+                const next = document.getElementById('newPassInp').value.trim();
+                if (!state.currentUser || next.length < 4) return;
+
+                const userRef = ref(db, `codeUsers/${state.currentUser}`);
+                const snap = await get(userRef);
+                if (!snap.exists() || snap.val().password !== curr) {
+                    this.showToast('❌ Current password galat hai!');
+                    return;
+                }
+
+                await update(userRef, { password: next });
+                document.getElementById('currPassInp').value = '';
+                document.getElementById('newPassInp').value = '';
+                this.closeModal('passwordModal');
+                this.showToast('✅ Password updated!');
+            },
+
+            /* ================= CLOUD PROJECTS CRUD ================= */
+            openProjectsModal() {
+                this.renderProjectList();
+                this.openModal('projectsModal');
+            },
+
+            createNewProject(notify = true) {
+                state.activeProjectId = 'proj_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+                document.getElementById('projectTitleInput').value = 'untitled_app.html';
+                const editor = document.getElementById('codeEditor');
+                editor.value = STARTER_HTML;
+                this.resetHistory(STARTER_HTML);
+                this.updateEditorMetrics();
+                this.renderProjectList();
+                document.getElementById('saveStatus').innerText = 'Unsaved Draft';
+                document.getElementById('saveStatus').style.color = 'var(--accent-gold)';
+                if (notify) this.showToast('✨ Fresh blank project ready!');
+            },
+
+            async saveProjectToFirebase() {
+                if (!state.currentUser) return;
+                const title = document.getElementById('projectTitleInput').value.trim() || 'index.html';
+                const code = document.getElementById('codeEditor').value;
+                const projId = state.activeProjectId || ('proj_' + Date.now());
+                state.activeProjectId = projId;
+
+                const payload = {
+                    id: projId,
+                    title: title,
+                    code: code,
+                    updatedAt: Date.now()
+                };
+
+                try {
+                    document.getElementById('saveStatus').innerText = 'Saving...';
+                    await set(ref(db, `codeProjects/${state.currentUser}/${projId}`), payload);
+                    document.getElementById('saveStatus').innerText = 'Saved in Cloud ✓';
+                    document.getElementById('saveStatus').style.color = 'var(--accent-green)';
+                    this.showToast(`☁️ "${title}" saved to Firebase!`);
+                } catch (err) {
+                    this.showToast('❌ Save Error: ' + err.message);
+                }
+            },
+
+            loadProject(projId, notify = true) {
+                const proj = state.projects[projId];
+                if (!proj) return;
+                state.activeProjectId = projId;
+                document.getElementById('projectTitleInput').value = proj.title || 'index.html';
+                const code = proj.code || '';
+                document.getElementById('codeEditor').value = code;
+                this.resetHistory(code);
+                this.updateEditorMetrics();
+                this.renderProjectList();
+                this.closeModal('projectsModal');
+                document.getElementById('saveStatus').innerText = 'Loaded from Cloud ✓';
+                document.getElementById('saveStatus').style.color = 'var(--accent-green)';
+                if (notify) this.showToast(`📂 Opened "${proj.title}"`);
+            },
+
+            async deleteProject(projId, event) {
+                event.stopPropagation();
+                const proj = state.projects[projId];
+                if (!proj || !state.currentUser) return;
+
+                if (confirm(`Delete "${proj.title}" permanently from Firebase?`)) {
+                    await remove(ref(db, `codeProjects/${state.currentUser}/${projId}`));
+                    if (state.activeProjectId === projId) {
+                        this.createNewProject(false);
+                    }
+                    this.showToast('🗑️ Project deleted!');
+                }
+            },
+
+            renderProjectList() {
+                const container = document.getElementById('projectList');
+                const query = (document.getElementById('projectSearchInput')?.value || '').toLowerCase().trim();
+                let list = Object.values(state.projects || {}).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+                document.getElementById('projectCountBadge').innerText = list.length;
+
+                if (query) {
+                    list = list.filter(p =>
+                        (p.title || '').toLowerCase().includes(query) ||
+                        (p.code || '').toLowerCase().includes(query)
+                    );
+                }
+
+                if (list.length === 0) {
+                    container.innerHTML = `<div style="text-align: center; padding: 30px 10px; font-size: 0.82rem; color: var(--text-muted);">Koi saved project nahi mila.</div>`;
+                    return;
+                }
+
+                container.innerHTML = list.map(p => {
+                    const isActive = p.id === state.activeProjectId;
+                    return `
+                        <div class="project-card ${isActive ? 'active' : ''}" onclick="app.loadProject('${p.id}')">
+                            <div style="min-width: 0; flex: 1;">
+                                <div style="font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff;">
+                                    <i class="fa-brands fa-html5" style="color: #f97316;"></i> ${this.escapeHtml(p.title)}
+                                    ${isActive ? '<span style="font-size:0.68rem; color:var(--accent-green); margin-left:6px;">(Editing)</span>' : ''}
+                                </div>
+                                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 3px;">
+                                    Updated: ${new Date(p.updatedAt).toLocaleString()}
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 6px;">
+                                <button class="btn-gradient" style="padding: 6px 11px; font-size: 0.75rem;" onclick="event.stopPropagation(); app.loadProject('${p.id}')">
+                                    Edit
+                                </button>
+                                <button class="btn-glass" style="padding: 6px 9px; font-size: 0.75rem; color: var(--accent-red);" onclick="app.deleteProject('${p.id}', event)" title="Delete">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            /* ================= CODE EDITOR & SHORTCUTS ================= */
+            setupEditorEvents() {
+                const editor = document.getElementById('codeEditor');
+                const lineNumbers = document.getElementById('lineNumbers');
+
+                editor.addEventListener('input', () => {
+                    this.updateEditorMetrics();
+                    this.recordHistoryState();
+                    this.handleAutocomplete();
+                    document.getElementById('saveStatus').innerText = 'Unsaved changes •';
+                    document.getElementById('saveStatus').style.color = 'var(--accent-gold)';
+
+                    if (state.autoRun) {
+                        clearTimeout(state.autoRunTimer);
+                        state.autoRunTimer = setTimeout(() => {
+                            if (document.getElementById('htmlRunnerPage').classList.contains('active')) {
+                                this.executeInRunner();
+                            }
+                        }, 500);
+                    }
+                });
+
+                editor.addEventListener('scroll', () => {
+                    lineNumbers.scrollTop = editor.scrollTop;
+                    this.hideAutocomplete();
+                });
+
+                editor.addEventListener('click', () => {
+                    this.updateCursorPos();
+                    this.hideAutocomplete();
+                });
+
+                editor.addEventListener('keydown', (e) => {
+                    const acBox = document.getElementById('autocompleteBox');
+                    if (acBox && acBox.classList.contains('active')) {
+                        if (e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            state.acSelectedIndex = (state.acSelectedIndex + 1) % state.acMatches.length;
+                            this.renderAutocompleteList();
+                            return;
+                        }
+                        if (e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            state.acSelectedIndex = (state.acSelectedIndex - 1 + state.acMatches.length) % state.acMatches.length;
+                            this.renderAutocompleteList();
+                            return;
+                        }
+                        if (e.key === 'Enter' || e.key === 'Tab') {
+                            e.preventDefault();
+                            this.applyAutocomplete(state.acMatches[state.acSelectedIndex].text);
+                            return;
+                        }
+                        if (e.key === 'Escape') {
+                            this.hideAutocomplete();
+                            return;
+                        }
+                    }
+
+                    if (e.key === 'Tab') {
+                        e.preventDefault();
+                        this.pushHistoryImmediate();
+                        const start = editor.selectionStart;
+                        const end = editor.selectionEnd;
+                        editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+                        editor.selectionStart = editor.selectionEnd = start + 2;
+                        this.updateEditorMetrics();
+                        this.recordHistoryState();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.undoEdit();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+                        e.preventDefault();
+                        this.redoEdit();
+                    }
+                });
+
+                window.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                        e.preventDefault();
+                        this.saveProjectToFirebase();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'h') {
+                        e.preventDefault();
+                        this.toggleFindReplace();
+                    }
+                });
+            },
+
+            /* ================= AUTO-COMPLETE SUGGESTIONS ================= */
+            handleAutocomplete() {
+                const editor = document.getElementById('codeEditor');
+                const pos = editor.selectionStart;
+                const textBefore = editor.value.substring(0, pos);
+                const match = textBefore.match(/([a-zA-Z0-9_<!@:.-]+)$/);
+
+                if (!match || match[1].length < 2) {
+                    this.hideAutocomplete();
+                    return;
+                }
+
+                const query = match[1].toLowerCase();
+                const filtered = CODE_SUGGESTIONS.filter(item =>
+                    item.text.toLowerCase().includes(query) && item.text.toLowerCase() !== query
+                ).slice(0, 12);
+
+                if (filtered.length === 0) {
+                    this.hideAutocomplete();
+                    return;
+                }
+
+                state.acMatches = filtered;
+                state.acSelectedIndex = 0;
+                this.renderAutocompleteList();
+            },
+
+            renderAutocompleteList() {
+                const editor = document.getElementById('codeEditor');
+                const box = document.getElementById('autocompleteBox');
+
+                const textBefore = editor.value.substring(0, editor.selectionStart);
+                const lines = textBefore.split('\n');
+                const currentLine = lines.length;
+                const currentCol = lines[lines.length - 1].length;
+
+                const lineHeight = state.fontSize * 1.65;
+                const topPos = Math.min(editor.clientHeight - 220, Math.max(30, (currentLine * lineHeight) - editor.scrollTop + 18));
+                const leftPos = Math.min(editor.clientWidth - 290, Math.max(58, (currentCol * (state.fontSize * 0.6)) - editor.scrollLeft + 55));
+
+                box.style.top = topPos + 'px';
+                box.style.left = leftPos + 'px';
+
+                box.innerHTML = state.acMatches.map((item, idx) => `
+                    <div class="ac-item ${idx === state.acSelectedIndex ? 'selected' : ''}" onmousedown="event.preventDefault(); app.applyAutocomplete('${item.text.replace(/'/g, "\\'")}')">
+                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${this.escapeHtml(item.text)}</span>
+                        <span class="ac-tag" style="color:${item.color}; border:1px solid ${item.color}44;">${item.type}</span>
+                    </div>
+                `).join('');
+
+                box.classList.add('active');
+            },
+
+            applyAutocomplete(suggestionText) {
+                const editor = document.getElementById('codeEditor');
+                this.pushHistoryImmediate();
+                const pos = editor.selectionStart;
+                const textBefore = editor.value.substring(0, pos);
+                const match = textBefore.match(/([a-zA-Z0-9_<!@:.-]+)$/);
+
+                const replaceStart = match ? pos - match[1].length : pos;
+                editor.value = editor.value.substring(0, replaceStart) + suggestionText + editor.value.substring(pos);
+
+                const newCursorPos = replaceStart + suggestionText.length;
+                editor.selectionStart = editor.selectionEnd = newCursorPos;
+                editor.focus();
+
+                this.hideAutocomplete();
+                this.updateEditorMetrics();
+                this.recordHistoryState();
+            },
+
+            hideAutocomplete() {
+                const box = document.getElementById('autocompleteBox');
+                if (box) box.classList.remove('active');
+                state.acMatches = [];
+            },
+            updateEditorMetrics() {
+                const editor = document.getElementById('codeEditor');
+                const lines = editor.value.split('\n').length;
+                const chars = editor.value.length;
+
+                let numsHtml = '';
+                for (let i = 1; i <= lines; i++) {
+                    numsHtml += i + '<br>';
+                }
+                document.getElementById('lineNumbers').innerHTML = numsHtml;
+                document.getElementById('codeStats').innerText = `${lines} Lines • ${chars} Chars`;
+                this.updateCursorPos();
+                if (document.getElementById('findReplacePanel').classList.contains('active')) {
+                    this.updateFindCount();
+                }
+            },
+
+            updateCursorPos() {
+                const editor = document.getElementById('codeEditor');
+                const textBefore = editor.value.substring(0, editor.selectionStart);
+                const lines = textBefore.split('\n');
+                const lineNum = lines.length;
+                const colNum = lines[lines.length - 1].length + 1;
+                document.getElementById('cursorStatus').innerText = `Line ${lineNum}, Col ${colNum}`;
+            },
+
+            /* ================= FRESH NEW PAGE HTML RUNNER ================= */
+            openHtmlRunnerPage() {
+                const title = document.getElementById('projectTitleInput').value.trim() || 'index.html';
+                document.getElementById('runnerPageTitle').innerText = `Running: ${title}`;
+                document.getElementById('htmlRunnerPage').classList.add('active');
+                this.executeInRunner();
+            },
+
+            closeHtmlRunnerPage() {
+                document.getElementById('htmlRunnerPage').classList.remove('active');
+            },
+
+            executeInRunner() {
+                const rawCode = document.getElementById('codeEditor').value;
+                const iframe = document.getElementById('livePreviewFrame');
+                this.clearConsole();
+
+                const consoleHook = `
+                <script>
+                    (function() {
+                        const send = (level, args) => {
+                            try {
+                                parent.postMessage({
+                                    source: 'rudra-sandbox-console',
+                                    level: level,
+                                    args: Array.from(args).map(a => typeof a === 'object' ? JSON.stringify(a) : String(a))
+                                }, '*');
+                            } catch(e) {}
+                        };
+                        const origLog = console.log;
+                        const origWarn = console.warn;
+                        const origErr = console.error;
+                        console.log = function() { send('info', arguments); origLog.apply(console, arguments); };
+                        console.warn = function() { send('warn', arguments); origWarn.apply(console, arguments); };
+                        console.error = function() { send('error', arguments); origErr.apply(console, arguments); };
+                        window.onerror = function(msg, url, line) {
+                            send('error', ['Error: ' + msg + ' (Line ' + line + ')']);
+                        };
+                    })();
+                <\/script>`;
+
+                iframe.srcdoc = consoleHook + rawCode;
+            },
+
+            openNewBrowserTab() {
+                const code = document.getElementById('codeEditor').value;
+                const blob = new Blob([code], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                window.open(url, '_blank');
+            },
+
+            toggleAutoRun() {
+                state.autoRun = !state.autoRun;
+                document.getElementById('autoRunBadge').innerText = state.autoRun ? 'ON' : 'OFF';
+                document.getElementById('autoRunBadge').style.color = state.autoRun ? 'var(--accent-green)' : 'var(--text-muted)';
+                document.getElementById('autoRunIndicator').style.display = state.autoRun ? 'inline' : 'none';
+                this.showToast(state.autoRun ? '⚡ Auto-Run Enabled' : 'Auto-Run Disabled');
+            },
+
+            setDevice(device) {
+                const frame = document.getElementById('livePreviewFrame');
+                frame.classList.remove('mobile-view', 'tablet-view');
+                if (device === 'mobile') frame.classList.add('mobile-view');
+                if (device === 'tablet') frame.classList.add('tablet-view');
+            },
+
+            setupConsoleBridge() {
+                window.addEventListener('message', (event) => {
+                    if (event.data && event.data.source === 'rudra-sandbox-console') {
+                        this.appendConsoleLog(event.data.level, event.data.args);
+                    }
+                });
+            },
+
+            appendConsoleLog(level, args) {
+                const logsBox = document.getElementById('consoleLogs');
+                const div = document.createElement('div');
+                div.className = `log-line log-${level}`;
+                const time = new Date().toLocaleTimeString();
+                div.textContent = `[${time}] ${args.join(' ')}`;
+                logsBox.appendChild(div);
+                logsBox.scrollTop = logsBox.scrollHeight;
+                document.getElementById('consoleCount').innerText = logsBox.children.length;
+            },
+
+            toggleRunnerConsole() {
+                document.getElementById('runnerConsole').classList.toggle('active');
+            },
+
+            clearConsole() {
+                document.getElementById('consoleLogs').innerHTML = '';
+                document.getElementById('consoleCount').innerText = '0';
+            },
+
+            /* ================= MULTI-LINE FIND & REPLACE ================= */
+            toggleFindReplace() {
+                const panel = document.getElementById('findReplacePanel');
+                panel.classList.toggle('active');
+                if (panel.classList.contains('active')) {
+                    const editor = document.getElementById('codeEditor');
+                    const selectedText = editor.value.substring(editor.selectionStart, editor.selectionEnd);
+                    if (selectedText) {
+                        document.getElementById('findInput').value = selectedText;
+                    }
+                    document.getElementById('findInput').focus();
+                    this.updateFindCount();
+                }
+            },
+
+            getSearchRegex() {
+                const query = document.getElementById('findInput').value;
+                if (!query) return null;
+                // Supports multi-line exact matching including newlines (\n)
+                const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const flags = document.getElementById('matchCaseToggle').checked ? 'g' : 'gi';
+                return new RegExp(escaped, flags);
+            },
+
+            updateFindCount() {
+                const regex = this.getSearchRegex();
+                const code = document.getElementById('codeEditor').value;
+                if (!regex) {
+                    document.getElementById('findMatchCount').innerText = '0 matches';
+                    return;
+                }
+                const matches = code.match(regex);
+                const count = matches ? matches.length : 0;
+                document.getElementById('findMatchCount').innerText = `${count} match${count === 1 ? '' : 'es'}`;
+            },
+
+            findNext() {
+                const query = document.getElementById('findInput').value;
+                if (!query) return;
+                const editor = document.getElementById('codeEditor');
+                const code = editor.value;
+                const matchCase = document.getElementById('matchCaseToggle').checked;
+
+                const haystack = matchCase ? code : code.toLowerCase();
+                const needle = matchCase ? query : query.toLowerCase();
+
+                let idx = haystack.indexOf(needle, editor.selectionEnd);
+                if (idx === -1) idx = haystack.indexOf(needle, 0);
+
+                if (idx !== -1) {
+                    editor.focus();
+                    editor.setSelectionRange(idx, idx + query.length);
+                    this.updateCursorPos();
+                } else {
+                    this.showToast('❌ Text / Multi-line block nahi mila.');
+                }
+            },
+
+            replaceOne() {
+                const query = document.getElementById('findInput').value;
+                const rep = document.getElementById('replaceInput').value;
+                if (!query) return;
+
+                const editor = document.getElementById('codeEditor');
+                const selected = editor.value.substring(editor.selectionStart, editor.selectionEnd);
+                const matchCase = document.getElementById('matchCaseToggle').checked;
+
+                const isMatch = matchCase ? (selected === query) : (selected.toLowerCase() === query.toLowerCase());
+                if (isMatch) {
+                    this.pushHistoryImmediate();
+                    const start = editor.selectionStart;
+                    editor.value = editor.value.substring(0, start) + rep + editor.value.substring(editor.selectionEnd);
+                    editor.setSelectionRange(start, start + rep.length);
+                    this.updateEditorMetrics();
+                    this.recordHistoryState();
+                    this.findNext();
+                    this.showToast('✅ Replaced 1 match');
+                } else {
+                    this.findNext();
+                }
+            },
+
+            replaceAll() {
+                const regex = this.getSearchRegex();
+                const rep = document.getElementById('replaceInput').value;
+                if (!regex) return;
+
+                const editor = document.getElementById('codeEditor');
+                const matches = editor.value.match(regex);
+                if (!matches || matches.length === 0) {
+                    this.showToast('❌ Koi match nahi mila.');
+                    return;
+                }
+
+                this.pushHistoryImmediate();
+                editor.value = editor.value.replace(regex, rep);
+                this.updateEditorMetrics();
+                this.recordHistoryState();
+                this.showToast(`✅ Replaced ${matches.length} matches!`);
+            },
+
+            /* ================= PASTE, COPY, BEAUTIFY, IMPORT & EXPORT ================= */
+            async pasteFromClipboard() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (!text) {
+                        this.showToast('⚠️ Clipboard khali hai!');
+                        return;
+                    }
+                    const editor = document.getElementById('codeEditor');
+                    this.pushHistoryImmediate();
+                    if (editor.value.trim().length > 0 && confirm('Kya aap purane code ko replace karke naya code paste karna chahte hain?\n(Cancel dabayenge to cursor par insert hoga)')) {
+                        editor.value = text;
+                    } else {
+                        const start = editor.selectionStart;
+                        editor.value = editor.value.substring(0, start) + text + editor.value.substring(editor.selectionEnd);
+                    }
+                    this.updateEditorMetrics();
+                    this.recordHistoryState();
+                    this.showToast('📋 Code pasted!');
+                } catch (err) {
+                    this.showToast('⚠️ Editor mein click karke Ctrl+V / Paste karein.');
+                    document.getElementById('codeEditor').focus();
+                }
+            },
+
+            copyAllCode() {
+                const code = document.getElementById('codeEditor').value;
+                navigator.clipboard.writeText(code).then(() => {
+                    this.showToast('📋 Complete code copied!');
+                });
+            },
+
+            formatCode() {
+                const editor = document.getElementById('codeEditor');
+                this.pushHistoryImmediate();
+                let html = editor.value.trim();
+                let formatted = '';
+                let indent = 0;
+                const lines = html.replace(/>\s*</g, '>\n<').split('\n');
+
+                lines.forEach(line => {
+                    const trimmed = line.trim();
+                    if (!trimmed) return;
+                    if (trimmed.match(/^<\/\w/)) indent = Math.max(0, indent - 1);
+                    formatted += '  '.repeat(indent) + trimmed + '\n';
+                    if (trimmed.match(/^<\w[^>]*[^\/]>$/) && !trimmed.match(/^<(meta|link|img|br|hr|input)/i)) {
+                        indent++;
+                    }
+                });
+
+                editor.value = formatted.trim();
+                this.updateEditorMetrics();
+                this.recordHistoryState();
+                this.showToast('✨ Code formatted!');
+            },
+
+            toggleWordWrap() {
+                document.getElementById('codeEditor').classList.toggle('word-wrap');
+            },
+
+            changeFontSize(delta) {
+                state.fontSize = Math.min(22, Math.max(10, state.fontSize + delta));
+                document.getElementById('codeEditor').style.fontSize = state.fontSize + 'px';
+                document.getElementById('lineNumbers').style.fontSize = state.fontSize + 'px';
+            },
+
+            clearEditor() {
+                if (confirm('Editor ka sara code clear karein?')) {
+                    this.pushHistoryImmediate();
+                    document.getElementById('codeEditor').value = '';
+                    this.updateEditorMetrics();
+                    this.recordHistoryState();
+                }
+            },
+
+            importLocalFile(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.pushHistoryImmediate();
+                    document.getElementById('projectTitleInput').value = file.name;
+                    document.getElementById('codeEditor').value = e.target.result;
+                    this.updateEditorMetrics();
+                    this.recordHistoryState();
+                    this.showToast(`📂 Imported "${file.name}"`);
+                };
+                reader.readAsText(file);
+                document.getElementById('importHtmlInput').value = '';
+            },
+
+            downloadHtmlFile() {
+                const title = document.getElementById('projectTitleInput').value.trim() || 'index.html';
+                const fileName = title.endsWith('.html') ? title : `${title}.html`;
+                const code = document.getElementById('codeEditor').value;
+                const blob = new Blob([code], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                URL.revokeObjectURL(url);
+                this.showToast(`⬇️ Exported "${fileName}"`);
+            },
+
+            /* ================= FIREBASE SETTINGS ================= */
+            openFirebaseModal() {
+                document.getElementById('fbRawPaste').value = '';
+                document.getElementById('fbApiKey').value = activeFirebaseConfig.apiKey || '';
+                document.getElementById('fbDatabaseURL').value = activeFirebaseConfig.databaseURL || '';
+                document.getElementById('fbProjectId').value = activeFirebaseConfig.projectId || '';
+                document.getElementById('fbAuthDomain').value = activeFirebaseConfig.authDomain || '';
+                document.getElementById('fbStorageBucket').value = activeFirebaseConfig.storageBucket || '';
+                document.getElementById('fbSenderId').value = activeFirebaseConfig.messagingSenderId || '';
+                document.getElementById('fbAppId').value = activeFirebaseConfig.appId || '';
+                this.openModal('firebaseModal');
+            },
+
+            parseFirebaseSnippet(rawText) {
+                const keys = ['apiKey', 'authDomain', 'databaseURL', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+                const fieldMap = {
+                    apiKey: 'fbApiKey',
+                    authDomain: 'fbAuthDomain',
+                    databaseURL: 'fbDatabaseURL',
+                    projectId: 'fbProjectId',
+                    storageBucket: 'fbStorageBucket',
+                    messagingSenderId: 'fbSenderId',
+                    appId: 'fbAppId'
+                };
+                keys.forEach(k => {
+                    const regex = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+                    const match = rawText.match(regex);
+                    if (match && match[1]) {
+                        document.getElementById(fieldMap[k]).value = match[1].trim();
+                    }
+                });
+            },
+
+            saveFirebaseConfig() {
+                const newConfig = {
+                    apiKey: document.getElementById('fbApiKey').value.trim(),
+                    databaseURL: document.getElementById('fbDatabaseURL').value.trim(),
+                    projectId: document.getElementById('fbProjectId').value.trim(),
+                    authDomain: document.getElementById('fbAuthDomain').value.trim(),
+                    storageBucket: document.getElementById('fbStorageBucket').value.trim(),
+                    messagingSenderId: document.getElementById('fbSenderId').value.trim(),
+                    appId: document.getElementById('fbAppId').value.trim()
+                };
+
+                if (!newConfig.apiKey || !newConfig.databaseURL || !newConfig.projectId) {
+                    this.showToast('❌ apiKey, databaseURL aur projectId zaroori hain!');
+                    return;
+                }
+
+                localStorage.setItem('rudra_studio_firebase_config', JSON.stringify(newConfig));
+                localStorage.removeItem('rudra_studio_username');
+                this.showToast('✅ Firebase Config Saved! Reconnecting...');
+                setTimeout(() => location.reload(), 900);
+            },
+
+            resetFirebaseConfig() {
+                if (confirm('Default Firebase configuration restore karein?')) {
+                    localStorage.removeItem('rudra_studio_firebase_config');
+                    localStorage.removeItem('rudra_studio_username');
+                    this.showToast('🔄 Default Firebase restored!');
+                    setTimeout(() => location.reload(), 900);
+                }
+            },
+
+            escapeHtml(str) {
+                return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            },
+
+            showToast(msg) {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.innerHTML = `<i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i> <span>${msg}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(10px)';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2600);
+            }
+        };
+
+        window.app = app;
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+  </html>
